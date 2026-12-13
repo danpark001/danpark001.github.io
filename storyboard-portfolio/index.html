@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dan Park — Story Artist</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #ffffff;
+      color: #222222;
+      font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* PASSWORD OVERLAY */
+    #passwordGate {
+      position: fixed;
+      inset: 0;
+      background: #ffffff;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 24px;
+    }
+    .gate-box {
+      width: 100%;
+      max-width: 280px;
+      text-align: left;
+    }
+    .gate-box h1 {
+      font-size: 28px;
+      font-weight: 200;
+      line-height: 1.05;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      color: #333;
+    }
+    .gate-box .subtitle {
+      margin-top: 6px;
+      margin-bottom: 28px;
+      font-size: 10px;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      color: #555;
+    }
+    .gate-form {
+      display: flex;
+      border-bottom: 1px solid #ccc;
+      padding-bottom: 6px;
+    }
+    .gate-form:focus-within {
+      border-bottom-color: #222;
+    }
+    .gate-form input {
+      flex: 1;
+      border: none;
+      outline: none;
+      font-size: 13px;
+      font-family: inherit;
+      color: #222;
+      background: transparent;
+    }
+    .gate-form button {
+      background: none;
+      border: none;
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: #555;
+      cursor: pointer;
+      padding-left: 10px;
+    }
+    .gate-form button:hover {
+      color: #000;
+    }
+    #gateError {
+      margin-top: 10px;
+      font-size: 11.5px;
+      color: #b00020;
+      min-height: 16px;
+    }
+
+    /* LEFT SIDEBAR */
+    aside {
+      width: 280px;
+      flex-shrink: 0;
+      padding: 44px 24px 44px 44px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .brand {
+      cursor: pointer;
+      margin-bottom: 28px;
+    }
+    .brand h1 {
+      font-size: 28px;
+      font-weight: 200;
+      line-height: 1.05;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      color: #333;
+    }
+    .brand .subtitle {
+      margin-top: 6px;
+      font-size: 10px;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      color: #555;
+    }
+
+    .nav-category {
+      margin-bottom: 20px;
+    }
+    .nav-category h2 {
+      font-size: 13px;
+      font-weight: 400;
+      color: #222;
+      margin-bottom: 6px;
+    }
+    .nav-category h2.standalone {
+      cursor: pointer;
+      display: inline-block;
+      margin-bottom: 0;
+    }
+    .nav-category h2.standalone:hover,
+    .nav-category h2.standalone.active {
+      text-decoration: underline;
+    }
+    .nav-category ul {
+      list-style: none;
+    }
+    .nav-category li {
+      font-size: 11.5px;
+      line-height: 1.55;
+      color: #777;
+      cursor: pointer;
+      transition: color 0.15s ease;
+    }
+    .nav-category li:hover,
+    .nav-category li.active {
+      color: #000;
+    }
+    .nav-category li.active {
+      font-weight: 500;
+    }
+
+    .nav-link {
+      font-size: 13px;
+      font-weight: 400;
+      color: #222;
+      cursor: pointer;
+      margin-top: 4px;
+      display: inline-block;
+    }
+    .nav-link:hover, .nav-link.active { text-decoration: underline; }
+
+    .copyright {
+      margin-top: 36px;
+      font-size: 9.5px;
+      color: #777;
+    }
+
+    /* RIGHT CONTENT STAGE */
+    main {
+      flex: 1;
+      padding: 136px 64px 44px 32px;
+      max-width: 1100px;
+    }
+
+    /* BIO & CONTACT TEXT VIEWS */
+    .text-view {
+      max-width: 560px;
+      font-size: 13.5px;
+      line-height: 1.65;
+      color: #333;
+    }
+    .text-view p { margin-bottom: 18px; }
+    .text-view a { color: #222; text-decoration: underline; }
+
+    /* STORYBOARD & VIDEO VIEWER */
+    .viewer {
+      display: none;
+      flex-direction: column;
+      align-items: flex-start;
+    }
+    .viewer.visible { display: flex; }
+
+    .stage-frame {
+      width: 100%;
+      max-height: 70vh;
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      user-select: none;
+    }
+    .stage-frame img {
+      max-width: 100%;
+      max-height: 70vh;
+      object-fit: contain;
+      display: block;
+      cursor: pointer;
+    }
+    .stage-frame video {
+      max-width: 100%;
+      max-height: 70vh;
+      background: #000;
+      display: none;
+      outline: none;
+    }
+
+    .viewer-controls {
+      margin-top: 14px;
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: #222;
+      font-weight: 500;
+    }
+    .viewer-buttons {
+      display: flex;
+      gap: 16px;
+      align-items: center;
+      font-weight: 400;
+      color: #777;
+    }
+    .viewer-buttons button {
+      background: none;
+      border: none;
+      font-size: 11.5px;
+      color: #555;
+      cursor: pointer;
+      padding: 2px 0;
+    }
+    .viewer-buttons button:hover { color: #000; }
+    .viewer-buttons button:disabled { color: #ccc; cursor: default; }
+
+    /* SEQUENCE CAPTION */
+    .sequence-caption {
+      margin-top: 10px;
+      max-width: 620px;
+      font-size: 12.5px;
+      line-height: 1.6;
+      color: #666;
+    }
+    .sequence-caption a {
+      color: #222;
+      text-decoration: underline;
+    }
+
+    /* MOBILE RESPONSIVE */
+    @media (max-width: 768px) {
+      body { flex-direction: column; }
+      aside { width: 100%; padding: 28px 24px 12px; }
+      main { padding: 20px 24px 48px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- PASSWORD GATE -->
+  <div id="passwordGate">
+    <div class="gate-box">
+      <h1>DAN<br>PARK</h1>
+      <div class="subtitle">STORY ARTIST</div>
+      <form class="gate-form" id="gateForm">
+        <input type="password" id="passwordInput" placeholder="Enter password" autocomplete="off" autofocus />
+        <button type="submit">Enter →</button>
+      </form>
+      <div id="gateError"></div>
+    </div>
+  </div>
+
+  <aside>
+    <div>
+      <div class="brand" id="homeBtn">
+        <h1 id="artistName">DAN<br>PARK</h1>
+        <div class="subtitle" id="artistRole">STORY ARTIST</div>
+      </div>
+
+      <nav id="navContainer"></nav>
+
+      <div class="nav-link" id="contactBtn">Contact</div>
+    </div>
+
+    <div class="copyright" id="copyrightText">© Dan Park 2026</div>
+  </aside>
+
+  <main>
+    <!-- BIO VIEW (DEFAULT) -->
+    <section id="bioView" class="text-view"></section>
+
+    <!-- CONTACT VIEW -->
+    <section id="contactView" class="text-view" style="display: none;"></section>
+
+    <!-- STORYBOARD & VIDEO PLAYER VIEW -->
+    <section id="viewerView" class="viewer">
+      <div class="stage-frame" id="stageClick">
+        <img id="boardImg" src="" alt="Storyboard panel" title="Click or use Left/Right arrow keys" />
+        <video id="boardVideo" controls playsinline></video>
+      </div>
+      <div class="viewer-controls">
+        <span id="projectTitle">Project Title</span>
+        <div class="viewer-buttons" id="frameControls">
+          <button id="prevBtn">← Prev</button>
+          <span id="frameCounter">1 / 1</span>
+          <button id="nextBtn">Next →</button>
+        </div>
+      </div>
+      <p id="projectCaption" class="sequence-caption"></p>
+    </section>
+  </main>
+
+  <script>
+    // ==========================================
+    // PASSWORD PROTECTION LOGIC
+    // ==========================================
+    const SITE_PASSWORD = "bolognajones";
+    const passwordGate = document.getElementById("passwordGate");
+    const gateForm = document.getElementById("gateForm");
+    const passwordInput = document.getElementById("passwordInput");
+    const gateError = document.getElementById("gateError");
+
+    if (sessionStorage.getItem("portfolioUnlocked") === "true") {
+      passwordGate.style.display = "none";
+    }
+
+    gateForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (passwordInput.value === SITE_PASSWORD) {
+        sessionStorage.setItem("portfolioUnlocked", "true");
+        passwordGate.style.display = "none";
+      } else {
+        gateError.textContent = "Incorrect password.";
+        passwordInput.value = "";
+        passwordInput.focus();
+      }
+    });
+
+    // ==========================================
+    // CUSTOMIZE YOUR PORTFOLIO DATA HERE
+    // ==========================================
+    const PORTFOLIO = {
+      nameLines: ["DAN", "PARK"],
+      role: "STORY ARTIST",
+      copyright: "© Dan Park 2026",
+      bioParagraphs: [
+        "Dan Park is a story artist based in the SF Bay Area specializing in feature animation.",
+        "His story artist credits include Toy Story 5, Inside Out 2, Elio, Lightyear, and the upcoming Ghost Market.",
+        "His television show, DKB Grill—inspired by his family’s experience running a Korean restaurant—is currently in development at DreamWorks TV Animation. When not working, he likes to cook elaborate meals and play tennis (poorly).",
+        "Select a sequence on the left to step through boards using your Left and Right arrow keys."
+      ],
+      contactHTML: `
+        <p>Available for freelance and studio storyboard opportunities.</p>
+        <p>Email: <a href="mailto:danpark001@gmail.com">danpark001@gmail.com</a></p>
+      `,
+      categories: [
+        {
+          title: "Feature Film Work",
+          projects: [
+            {
+              title: "TOY STORY 5",
+              folder: "sequence-1",
+              totalFrames: 271
+            },
+            {
+              title: "ELIO",
+              folder: "sequence-2",
+              totalFrames: 222,
+              caption: "Deleted scene from Pixar's Elio."
+            },
+            {
+              title: "HOPPERS",
+              folder: "sequence-3",
+              totalFrames: 346,
+              caption: "Deleted scene from Pixar's Hoppers."
+            },
+            {
+              title: "LIGHTYEAR",
+              video: "sequence-4/lightyear-2.mp4",
+              caption: "Deleted scene from Pixar's Lightyear. Edited animatic with temp dialogue and sound design."
+            }
+          ]
+        },
+        {
+          title: "Television",
+          projects: [
+            {
+              title: "DKB GRILL",
+              folder: "sequence-6",
+              totalFrames: 457,
+              caption: "Original series sample sequence currently in development at DreamWorks TV Animation."
+            }
+          ]
+        },
+        {
+          title: "Writing",
+          standalone: true,
+          caption: 'Contact for script samples: <a href="mailto:danpark001@gmail.com">danpark001@gmail.com</a>'
+        }
+      ]
+    };
+
+    // ==========================================
+    // APP LOGIC (NO NEED TO EDIT BELOW)
+    // ==========================================
+    document.getElementById("artistName").innerHTML = PORTFOLIO.nameLines.join("<br>");
+    document.getElementById("artistRole").textContent = PORTFOLIO.role;
+    document.getElementById("copyrightText").textContent = PORTFOLIO.copyright;
+
+    const bioView = document.getElementById("bioView");
+    const contactView = document.getElementById("contactView");
+    const viewerView = document.getElementById("viewerView");
+    const navContainer = document.getElementById("navContainer");
+    const stageClick = document.getElementById("stageClick");
+    const boardImg = document.getElementById("boardImg");
+    const boardVideo = document.getElementById("boardVideo");
+    const frameControls = document.getElementById("frameControls");
+    const projectCaption = document.getElementById("projectCaption");
+
+    bioView.innerHTML = PORTFOLIO.bioParagraphs.map(p => `<p>${p}</p>`).join("");
+    contactView.innerHTML = PORTFOLIO.contactHTML;
+
+    let activeProject = null;
+    let currentFrame = 1;
+    const allNavItems = [];
+
+    // Build Left Navigation
+    PORTFOLIO.categories.forEach(cat => {
+      const section = document.createElement("div");
+      section.className = "nav-category";
+      const h2 = document.createElement("h2");
+      h2.textContent = cat.title;
+      section.appendChild(h2);
+
+      if (cat.standalone) {
+        h2.className = "standalone";
+        h2.onclick = () => openProject(cat, h2);
+        allNavItems.push(h2);
+      } else {
+        const ul = document.createElement("ul");
+        cat.projects.forEach(proj => {
+          const li = document.createElement("li");
+          li.textContent = proj.title;
+          li.onclick = () => openProject(proj, li);
+          ul.appendChild(li);
+          allNavItems.push(li);
+        });
+        section.appendChild(ul);
+      }
+
+      navContainer.appendChild(section);
+    });
+
+    function stopVideo() {
+      boardVideo.pause();
+      boardVideo.removeAttribute("src");
+      boardVideo.load();
+    }
+
+    function clearActiveNav() {
+      allNavItems.forEach(el => el.classList.remove("active"));
+      document.getElementById("contactBtn").classList.remove("active");
+    }
+
+    function showBio() {
+      stopVideo();
+      clearActiveNav();
+      activeProject = null;
+      bioView.style.display = "block";
+      contactView.style.display = "none";
+      viewerView.classList.remove("visible");
+    }
+
+    function showContact() {
+      stopVideo();
+      clearActiveNav();
+      activeProject = null;
+      document.getElementById("contactBtn").classList.add("active");
+      bioView.style.display = "none";
+      contactView.style.display = "block";
+      viewerView.classList.remove("visible");
+    }
+
+    function openProject(proj, navElement) {
+      stopVideo();
+      clearActiveNav();
+      navElement.classList.add("active");
+      activeProject = proj;
+      bioView.style.display = "none";
+      contactView.style.display = "none";
+      viewerView.classList.add("visible");
+      document.getElementById("projectTitle").textContent = proj.title;
+
+      // Show or hide caption (supports clickable links)
+      if (proj.caption) {
+        projectCaption.innerHTML = proj.caption;
+        projectCaption.style.display = "block";
+      } else {
+        projectCaption.style.display = "none";
+      }
+
+      if (proj.video) {
+        // VIDEO / ANIMATIC MODE
+        stageClick.style.display = "flex";
+        boardImg.style.display = "none";
+        frameControls.style.display = "none";
+        boardVideo.style.display = "block";
+        boardVideo.src = proj.video;
+      } else if (proj.folder) {
+        // IMAGE SEQUENCE MODE
+        stageClick.style.display = "flex";
+        boardVideo.style.display = "none";
+        boardImg.style.display = "block";
+        frameControls.style.display = "flex";
+        currentFrame = 1;
+        renderFrame();
+      } else {
+        // TEXT / STANDALONE CATEGORY MODE
+        stageClick.style.display = "none";
+        boardVideo.style.display = "none";
+        boardImg.style.display = "none";
+        frameControls.style.display = "none";
+      }
+    }
+
+    function pad(n) { return String(n).padStart(3, "0"); }
+
+    function renderFrame() {
+      if (!activeProject || activeProject.video || !activeProject.folder) return;
+      boardImg.src = `${activeProject.folder}/${pad(currentFrame)}.jpg`;
+      document.getElementById("frameCounter").textContent = `${currentFrame} / ${activeProject.totalFrames}`;
+      document.getElementById("prevBtn").disabled = currentFrame === 1;
+      document.getElementById("nextBtn").disabled = currentFrame === activeProject.totalFrames;
+
+      // Preload next panel
+      if (currentFrame < activeProject.totalFrames) {
+        const nextImg = new Image();
+        nextImg.src = `${activeProject.folder}/${pad(currentFrame + 1)}.jpg`;
+      }
+    }
+
+    function nextFrame() {
+      if (activeProject && !activeProject.video && activeProject.folder && currentFrame < activeProject.totalFrames) {
+        currentFrame++;
+        renderFrame();
+      }
+    }
+
+    function prevFrame() {
+      if (activeProject && !activeProject.video && activeProject.folder && currentFrame > 1) {
+        currentFrame--;
+        renderFrame();
+      }
+    }
+
+    document.getElementById("homeBtn").onclick = showBio;
+    document.getElementById("contactBtn").onclick = showContact;
+    document.getElementById("nextBtn").onclick = nextFrame;
+    document.getElementById("prevBtn").onclick = prevFrame;
+    boardImg.onclick = nextFrame;
+
+    window.addEventListener("keydown", (e) => {
+      if (!activeProject || activeProject.video || !activeProject.folder) return;
+      if (e.key === "ArrowRight" || e.key === " ") { e.preventDefault(); nextFrame(); }
+      if (e.key === "ArrowLeft") { e.preventDefault(); prevFrame(); }
+    });
+
+    // Touch swipe for mobile (image sequences only)
+    let touchStartX = 0;
+    boardImg.addEventListener("touchstart", e => touchStartX = e.changedTouches[0].screenX);
+    boardImg.addEventListener("touchend", e => {
+      const diff = e.changedTouches[0].screenX - touchStartX;
+      if (diff < -40) nextFrame();
+      if (diff > 40) prevFrame();
+    });
+  </script>
+</body>
+</html>
